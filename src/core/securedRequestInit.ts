@@ -1,6 +1,10 @@
 import { getEncodedHash } from "./cryptoUtils";
 import { CompactJWSHeaderParameters, CompactSign, JWK, importJWK } from "jose";
-import { ContinueRequestAfterInteraction, GrantRequest, ProofMethod } from "../typescript-client";
+import {
+  ContinueRequestAfterInteraction,
+  GrantRequest,
+  ProofMethod,
+} from "../typescript-client";
 import { HTTPMethods } from "./utils";
 
 /**
@@ -54,7 +58,7 @@ export async function createJWSRequestInit(
   privateJWK: JWK,
   htm: HTTPMethods, // for example "POST"
   transactionUrl: string,
-  boundAccessToken?: string // if the grant request is bound to an access token
+  boundAccessToken?: string, // if the grant request is bound to an access token
 ): Promise<RequestInit> {
   /**
    * createJWSRequestInit() could be self-configuring with a boundAccessToken, if the previous GrandResponse is provided.
@@ -84,7 +88,7 @@ export async function createJWSRequestInit(
     kid: privateJWK.kid,
     htm: htm, // linked to requestInit method
     uri: transactionUrl,
-    created: Date.now(),
+    created: Math.floor(Date.now() / 1000), // RFC: integer seconds
   };
 
   // When the request is bound to an access token, the JOSE header MUST also include the following:
@@ -159,7 +163,10 @@ export async function createJWSRequestInit(
 
     // The signer presents the signed object in compact form [RFC7515] in the Detached-JWS HTTP Header field.
     // https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#section-7.3.3-9
-    headers = { "Content-Type": "application/json", "Detached-JWS": jwsdHeader };
+    headers = {
+      "Content-Type": "application/json",
+      "Detached-JWS": jwsdHeader,
+    };
     payload = JSON.stringify(body);
   }
 

@@ -2,10 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import { Access } from "./Access";
+import type { Access } from "./Access";
 import type { AccessTokenFlags } from "./AccessTokenFlags";
 import type { ClientKey } from "./ClientKey";
-import { Manage } from "./Manage";
+import type { TokenManagementInfo } from "./TokenManagementInfo";
 
 /**
  *  3.2.1. Single Access Token
@@ -17,7 +17,7 @@ import { Manage } from "./Manage";
 export type AccessTokenResponse = {
   value: string;
   label?: string;
-  manage?: Manage;
+  manage?: TokenManagementInfo;
   access?: Array<string | Access>;
   expires_in?: number;
   key?: string | ClientKey;

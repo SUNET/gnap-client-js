@@ -1,1 +1,2808 @@
-{"openapi":"3.1.0","info":{"title":"FastAPI","version":"0.1.0"},"servers":[{"url":"/auth"}],"paths":{"/.well-known/jwks.json":{"get":{"summary":"Get Jwks","operationId":"get_jwks__well_known_jwks_json_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/JWKS"}}}}}}},"/.well-known/jwk.json":{"get":{"summary":"Get Jwk","operationId":"get_jwk__well_known_jwk_json_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"anyOf":[{"$ref":"#/components/schemas/ECJWK"},{"$ref":"#/components/schemas/RSAJWK"},{"$ref":"#/components/schemas/SymmetricJWK"}],"title":"Response Get Jwk  Well Known Jwk Json Get"}}}}}}},"/.well-known/public.pem":{"get":{"summary":"Get Public Pem","operationId":"get_public_pem__well_known_public_pem_get","responses":{"200":{"description":"Successful Response","content":{"application/x-pem-file":{}}}}}},"/transaction":{"post":{"summary":"Transaction","operationId":"transaction_transaction_post","parameters":[{"name":"client-cert","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Client-Cert"}},{"name":"detached-jws","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Detached-Jws"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/GrantRequest"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/GrantResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/continue":{"post":{"summary":"Continue Transaction","operationId":"continue_transaction_continue_post","parameters":[{"name":"continue_reference","in":"query","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Continue Reference"}},{"name":"client-cert","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Client-Cert"}},{"name":"detached-jws","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Detached-Jws"}},{"name":"authorization","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Authorization"}}],"requestBody":{"content":{"application/json":{"schema":{"anyOf":[{"$ref":"#/components/schemas/ContinueRequest"},{"type":"null"}],"title":"Continue Req"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/GrantResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/continue/{continue_reference}":{"post":{"summary":"Continue Transaction","operationId":"continue_transaction_continue__continue_reference__post","parameters":[{"name":"continue_reference","in":"path","required":true,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Continue Reference"}},{"name":"client-cert","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Client-Cert"}},{"name":"detached-jws","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Detached-Jws"}},{"name":"authorization","in":"header","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Authorization"}}],"requestBody":{"content":{"application/json":{"schema":{"anyOf":[{"$ref":"#/components/schemas/ContinueRequest"},{"type":"null"}],"title":"Continue Req"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/GrantResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/interaction/redirect/{transaction_id}":{"get":{"summary":"Redirect","operationId":"redirect_interaction_redirect__transaction_id__get","parameters":[{"name":"transaction_id","in":"path","required":true,"schema":{"type":"string","title":"Transaction Id"}}],"responses":{"200":{"description":"Successful Response","content":{"text/html":{"schema":{"type":"string"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/interaction/code":{"get":{"summary":"User Code Input","operationId":"user_code_input_interaction_code_get","responses":{"200":{"description":"Successful Response","content":{"text/html":{"schema":{"type":"string"}}}}}},"post":{"summary":"User Code Finish","operationId":"user_code_finish_interaction_code_post","requestBody":{"content":{"application/x-www-form-urlencoded":{"schema":{"$ref":"#/components/schemas/Body_user_code_finish_interaction_code_post"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"text/html":{"schema":{"type":"string"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/saml2/sp/authn/{transaction_id}":{"get":{"summary":"Authenticate","operationId":"authenticate_saml2_sp_authn__transaction_id__get","parameters":[{"name":"transaction_id","in":"path","required":true,"schema":{"type":"string","title":"Transaction Id"}}],"responses":{"200":{"description":"Successful Response","content":{"text/html":{"schema":{"type":"string"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/saml2/sp/discovery-response":{"get":{"summary":"Discovery Service Response","operationId":"discovery_service_response_saml2_sp_discovery_response_get","parameters":[{"name":"target","in":"query","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Target"}},{"name":"entityID","in":"query","required":false,"schema":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Entityid"}}],"responses":{"200":{"description":"Successful Response","content":{"text/html":{"schema":{"type":"string"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/saml2/sp/saml2-acs":{"post":{"summary":"Assertion Consumer Service","description":"Assertion consumer service, receives POSTs from SAML2 IdP's","operationId":"assertion_consumer_service_saml2_sp_saml2_acs_post","requestBody":{"content":{"application/x-www-form-urlencoded":{"schema":{"$ref":"#/components/schemas/Body_assertion_consumer_service_saml2_sp_saml2_acs_post"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"text/html":{"schema":{"type":"string"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/saml2/sp/metadata":{"get":{"summary":"Metadata","operationId":"metadata_saml2_sp_metadata_get","responses":{"200":{"description":"Successful Response","content":{"text/xml":{}}}}}},"/status/healthy":{"get":{"summary":"Healthy","operationId":"healthy_status_healthy_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/StatusResponse"}}}}}}}},"components":{"schemas":{"Access":{"properties":{"type":{"type":"string","title":"Type"},"actions":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"title":"Actions"},"locations":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"title":"Locations"},"datatypes":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"title":"Datatypes"},"identifier":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Identifier"},"privileges":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"title":"Privileges"},"scope":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Scope"}},"type":"object","required":["type"],"title":"Access"},"AccessTokenFlags":{"type":"string","enum":["bearer","durable"],"title":"AccessTokenFlags"},"AccessTokenRequest":{"properties":{"access":{"anyOf":[{"items":{"anyOf":[{"type":"string"},{"$ref":"#/components/schemas/Access"}]},"type":"array"},{"type":"null"}],"title":"Access"},"label":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Label"},"flags":{"anyOf":[{"items":{"$ref":"#/components/schemas/AccessTokenFlags"},"type":"array"},{"type":"null"}],"title":"Flags"}},"type":"object","title":"AccessTokenRequest"},"AccessTokenResponse":{"properties":{"value":{"type":"string","title":"Value"},"label":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Label"},"manage":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Manage"},"access":{"anyOf":[{"items":{"anyOf":[{"type":"string"},{"$ref":"#/components/schemas/Access"}]},"type":"array"},{"type":"null"}],"title":"Access"},"expires_in":{"anyOf":[{"type":"integer"},{"type":"null"}],"title":"Expires In","description":"seconds until expiry"},"key":{"anyOf":[{"type":"string"},{"$ref":"#/components/schemas/Key-Output"},{"type":"null"}],"title":"Key"},"flags":{"anyOf":[{"items":{"$ref":"#/components/schemas/AccessTokenFlags"},"type":"array"},{"type":"null"}],"title":"Flags"}},"type":"object","required":["value"],"title":"AccessTokenResponse"},"Body_assertion_consumer_service_saml2_sp_saml2_acs_post":{"properties":{"saml_response":{"type":"string","title":"Saml Response"}},"type":"object","required":["saml_response"],"title":"Body_assertion_consumer_service_saml2_sp_saml2_acs_post"},"Body_user_code_finish_interaction_code_post":{"properties":{"user_code":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"User Code"}},"type":"object","required":["user_code"],"title":"Body_user_code_finish_interaction_code_post"},"Client":{"properties":{"key":{"anyOf":[{"type":"string"},{"$ref":"#/components/schemas/Key-Input"}],"title":"Key"},"class_id":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Class Id"},"display":{"anyOf":[{"$ref":"#/components/schemas/Display"},{"type":"null"}]}},"type":"object","required":["key"],"title":"Client"},"Continue":{"properties":{"uri":{"type":"string","title":"Uri"},"wait":{"anyOf":[{"type":"integer"},{"type":"null"}],"title":"Wait"},"access_token":{"$ref":"#/components/schemas/ContinueAccessToken"}},"type":"object","required":["uri","access_token"],"title":"Continue"},"ContinueAccessToken":{"properties":{"bound":{"type":"boolean","title":"Bound","default":true},"value":{"type":"string","title":"Value"}},"type":"object","required":["value"],"title":"ContinueAccessToken"},"ContinueRequest":{"properties":{"interact_ref":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Interact Ref"}},"type":"object","title":"ContinueRequest"},"Display":{"properties":{"name":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Name"},"uri":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Uri"},"logo_uri":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Logo Uri"}},"type":"object","title":"Display"},"ECJWK":{"properties":{"kty":{"$ref":"#/components/schemas/KeyType"},"use":{"anyOf":[{"$ref":"#/components/schemas/KeyUse"},{"type":"null"}]},"key_opts":{"anyOf":[{"items":{"$ref":"#/components/schemas/KeyOptions"},"type":"array"},{"type":"null"}],"title":"Key Opts"},"alg":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Alg"},"kid":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Kid"},"x5u":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5U"},"x5c":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5C"},"x5t":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5T"},"x5t#S256":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5T#S256"},"crv":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Crv"},"x":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X"},"y":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Y"},"d":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"D"},"n":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"N"},"e":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"E"}},"type":"object","required":["kty"],"title":"ECJWK"},"FinishInteraction":{"properties":{"method":{"$ref":"#/components/schemas/FinishInteractionMethod"},"uri":{"type":"string","title":"Uri"},"nonce":{"type":"string","title":"Nonce"},"hash_method":{"allOf":[{"$ref":"#/components/schemas/HashMethod"}],"default":"sha-256"}},"type":"object","required":["method","uri","nonce"],"title":"FinishInteraction"},"FinishInteractionMethod":{"type":"string","enum":["redirect","push"],"title":"FinishInteractionMethod"},"GrantRequest":{"properties":{"access_token":{"anyOf":[{"$ref":"#/components/schemas/AccessTokenRequest"},{"items":{"$ref":"#/components/schemas/AccessTokenRequest"},"type":"array"}],"title":"Access Token"},"subject":{"anyOf":[{"$ref":"#/components/schemas/SubjectRequest"},{"type":"null"}]},"client":{"anyOf":[{"type":"string"},{"$ref":"#/components/schemas/Client"}],"title":"Client"},"user":{"anyOf":[{"type":"string"},{"$ref":"#/components/schemas/User"},{"type":"null"}],"title":"User"},"interact":{"anyOf":[{"$ref":"#/components/schemas/InteractionRequest"},{"type":"null"}]}},"type":"object","required":["access_token","client"],"title":"GrantRequest"},"GrantResponse":{"properties":{"continue":{"anyOf":[{"$ref":"#/components/schemas/Continue"},{"type":"null"}]},"access_token":{"anyOf":[{"$ref":"#/components/schemas/AccessTokenResponse"},{"type":"null"}]},"interact":{"anyOf":[{"$ref":"#/components/schemas/InteractionResponse"},{"type":"null"}]},"subject":{"anyOf":[{"$ref":"#/components/schemas/SubjectResponse"},{"type":"null"}]},"instance_id":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Instance Id"},"user_handle":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"User Handle"}},"type":"object","title":"GrantResponse"},"HTTPValidationError":{"properties":{"detail":{"items":{"$ref":"#/components/schemas/ValidationError"},"type":"array","title":"Detail"}},"type":"object","title":"HTTPValidationError"},"HashMethod":{"type":"string","enum":["sha-256","sha-512","sha3-256","sha3-384","sha3-512"],"title":"HashMethod"},"Hints":{"properties":{"ui_locales":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"title":"Ui Locales"}},"type":"object","title":"Hints"},"InteractionRequest":{"properties":{"start":{"items":{"$ref":"#/components/schemas/StartInteractionMethod"},"type":"array","title":"Start"},"finish":{"anyOf":[{"$ref":"#/components/schemas/FinishInteraction"},{"type":"null"}]},"hints":{"anyOf":[{"$ref":"#/components/schemas/Hints"},{"type":"null"}]}},"type":"object","required":["start"],"title":"InteractionRequest"},"InteractionResponse":{"properties":{"redirect":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Redirect"},"app":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"App"},"user_code":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"User Code"},"user_code_uri":{"anyOf":[{"$ref":"#/components/schemas/UserCodeURI"},{"type":"null"}]},"finish":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Finish"},"expires_in":{"anyOf":[{"type":"integer"},{"type":"null"}],"title":"Expires In"}},"type":"object","title":"InteractionResponse"},"JWKS":{"properties":{"keys":{"items":{"anyOf":[{"$ref":"#/components/schemas/ECJWK"},{"$ref":"#/components/schemas/RSAJWK"},{"$ref":"#/components/schemas/SymmetricJWK"}]},"type":"array","title":"Keys"}},"type":"object","required":["keys"],"title":"JWKS"},"Key-Input":{"properties":{"proof":{"$ref":"#/components/schemas/Proof"},"jwk":{"anyOf":[{"$ref":"#/components/schemas/ECJWK"},{"$ref":"#/components/schemas/RSAJWK"},{"$ref":"#/components/schemas/SymmetricJWK"},{"type":"null"}],"title":"Jwk"},"cert":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Cert"},"cert#S256":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Cert#S256"}},"type":"object","required":["proof"],"title":"Key"},"Key-Output":{"properties":{"proof":{"$ref":"#/components/schemas/Proof"},"jwk":{"anyOf":[{"$ref":"#/components/schemas/ECJWK"},{"$ref":"#/components/schemas/RSAJWK"},{"$ref":"#/components/schemas/SymmetricJWK"},{"type":"null"}],"title":"Jwk"},"cert":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Cert"},"cert#S256":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Cert#S256"}},"type":"object","required":["proof"],"title":"Key"},"KeyOptions":{"type":"string","enum":["sign","verify","encrypt","decrypt","wrapKey","unwrapKey","deriveKey","deriveBits"],"title":"KeyOptions"},"KeyType":{"type":"string","enum":["EC","RSA","oct"],"title":"KeyType"},"KeyUse":{"type":"string","enum":["sig","enc"],"title":"KeyUse"},"Proof":{"properties":{"method":{"$ref":"#/components/schemas/ProofMethod"}},"type":"object","required":["method"],"title":"Proof"},"ProofMethod":{"type":"string","enum":["dpop","httpsign","jwsd","jws","mtls","oauthpop","test"],"title":"ProofMethod"},"RSAJWK":{"properties":{"kty":{"$ref":"#/components/schemas/KeyType"},"use":{"anyOf":[{"$ref":"#/components/schemas/KeyUse"},{"type":"null"}]},"key_opts":{"anyOf":[{"items":{"$ref":"#/components/schemas/KeyOptions"},"type":"array"},{"type":"null"}],"title":"Key Opts"},"alg":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Alg"},"kid":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Kid"},"x5u":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5U"},"x5c":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5C"},"x5t":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5T"},"x5t#S256":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5T#S256"},"d":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"D"},"n":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"N"},"e":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"E"},"p":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"P"},"q":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Q"},"dp":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Dp"},"dq":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Dq"},"qi":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Qi"},"oth":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Oth"},"r":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"R"},"t":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"T"}},"type":"object","required":["kty"],"title":"RSAJWK"},"StartInteractionMethod":{"type":"string","enum":["redirect","app","user_code","user_code_uri"],"title":"StartInteractionMethod"},"Status":{"type":"string","enum":["STATUS_OK_","STATUS_FAIL_"],"title":"Status"},"StatusResponse":{"properties":{"status":{"$ref":"#/components/schemas/Status"},"version":{"type":"integer","title":"Version","default":1}},"type":"object","required":["status"],"title":"StatusResponse"},"SubjectAssertion":{"properties":{"format":{"$ref":"#/components/schemas/SubjectAssertionFormat"},"value":{"type":"string","title":"Value"}},"type":"object","required":["format","value"],"title":"SubjectAssertion"},"SubjectAssertionFormat":{"type":"string","enum":["id_token","saml2"],"title":"SubjectAssertionFormat"},"SubjectIdentifier":{"properties":{"format":{"$ref":"#/components/schemas/SubjectIdentifierFormat"}},"additionalProperties":true,"type":"object","required":["format"],"title":"SubjectIdentifier"},"SubjectIdentifierFormat":{"type":"string","enum":["account","aliases","did","email","iss_sub","opaque","phone_number"],"title":"SubjectIdentifierFormat"},"SubjectRequest":{"properties":{"sub_id_formats":{"anyOf":[{"items":{"$ref":"#/components/schemas/SubjectIdentifierFormat"},"type":"array"},{"type":"null"}],"title":"Sub Id Formats"},"assertion_formats":{"anyOf":[{"items":{"$ref":"#/components/schemas/SubjectAssertionFormat"},"type":"array"},{"type":"null"}],"title":"Assertion Formats"},"authentication_context":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"title":"Authentication Context"}},"type":"object","title":"SubjectRequest"},"SubjectResponse":{"properties":{"sub_ids":{"anyOf":[{"items":{"$ref":"#/components/schemas/SubjectIdentifier"},"type":"array"},{"type":"null"}],"title":"Sub Ids"},"assertions":{"anyOf":[{"items":{"$ref":"#/components/schemas/SubjectAssertion"},"type":"array"},{"type":"null"}],"title":"Assertions"},"updated_at":{"anyOf":[{"type":"string","format":"date-time"},{"type":"null"}],"title":"Updated At","description":"ISO8610 date string"}},"type":"object","title":"SubjectResponse"},"SymmetricJWK":{"properties":{"kty":{"$ref":"#/components/schemas/KeyType"},"use":{"anyOf":[{"$ref":"#/components/schemas/KeyUse"},{"type":"null"}]},"key_opts":{"anyOf":[{"items":{"$ref":"#/components/schemas/KeyOptions"},"type":"array"},{"type":"null"}],"title":"Key Opts"},"alg":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Alg"},"kid":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Kid"},"x5u":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5U"},"x5c":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5C"},"x5t":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5T"},"x5t#S256":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"X5T#S256"},"k":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"K"}},"type":"object","required":["kty"],"title":"SymmetricJWK"},"User":{"properties":{"sub_ids":{"anyOf":[{"items":{"$ref":"#/components/schemas/SubjectIdentifier"},"type":"array"},{"type":"null"}],"title":"Sub Ids"},"assertions":{"anyOf":[{"items":{"$ref":"#/components/schemas/SubjectAssertion"},"type":"array"},{"type":"null"}],"title":"Assertions"}},"type":"object","title":"User"},"UserCodeURI":{"properties":{"code":{"type":"string","title":"Code"},"uri":{"type":"string","title":"Uri"}},"type":"object","required":["code","uri"],"title":"UserCodeURI"},"ValidationError":{"properties":{"loc":{"items":{"anyOf":[{"type":"string"},{"type":"integer"}]},"type":"array","title":"Location"},"msg":{"type":"string","title":"Message"},"type":{"type":"string","title":"Error Type"}},"type":"object","required":["loc","msg","type"],"title":"ValidationError"}}}}
+{
+  "components": {
+    "schemas": {
+      "Access": {
+        "properties": {
+          "actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actions"
+          },
+          "datatypes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datatypes"
+          },
+          "identifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identifier"
+          },
+          "locations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locations"
+          },
+          "privileges": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privileges"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "Access",
+        "type": "object"
+      },
+      "AccessTokenFlags": {
+        "enum": [
+          "bearer",
+          "durable"
+        ],
+        "title": "AccessTokenFlags",
+        "type": "string"
+      },
+      "AccessTokenRequest": {
+        "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Access"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
+          "flags": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AccessTokenFlags"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flags"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "title": "AccessTokenRequest",
+        "type": "object"
+      },
+      "AccessTokenResponse": {
+        "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Access"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
+          "expires_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "seconds until expiry",
+            "title": "Expires In"
+          },
+          "flags": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AccessTokenFlags"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flags"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Key"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "manage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TokenManagementInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "AccessTokenResponse",
+        "type": "object"
+      },
+      "Body_assertion_consumer_service_saml2_sp_saml2_acs_post": {
+        "properties": {
+          "SAMLResponse": {
+            "title": "Samlresponse",
+            "type": "string"
+          }
+        },
+        "required": [
+          "SAMLResponse"
+        ],
+        "title": "Body_assertion_consumer_service_saml2_sp_saml2_acs_post",
+        "type": "object"
+      },
+      "Body_consent_interaction_consent__transaction_id__post": {
+        "properties": {
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          },
+          "decision": {
+            "title": "Decision",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csrf_token",
+          "decision"
+        ],
+        "title": "Body_consent_interaction_consent__transaction_id__post",
+        "type": "object"
+      },
+      "Body_user_code_finish_interaction_code_post": {
+        "properties": {
+          "user_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Code"
+          }
+        },
+        "required": [
+          "user_code"
+        ],
+        "title": "Body_user_code_finish_interaction_code_post",
+        "type": "object"
+      },
+      "Client": {
+        "properties": {
+          "class_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Class Id"
+          },
+          "display": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Display"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Key"
+              }
+            ],
+            "title": "Key"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "Client",
+        "type": "object"
+      },
+      "Continue": {
+        "properties": {
+          "access_token": {
+            "$ref": "#/components/schemas/ContinueAccessToken"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          },
+          "wait": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait"
+          }
+        },
+        "required": [
+          "uri",
+          "access_token"
+        ],
+        "title": "Continue",
+        "type": "object"
+      },
+      "ContinueAccessToken": {
+        "properties": {
+          "bound": {
+            "default": true,
+            "title": "Bound",
+            "type": "boolean"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "ContinueAccessToken",
+        "type": "object"
+      },
+      "ContinueRequest": {
+        "properties": {
+          "interact_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interact Ref"
+          }
+        },
+        "title": "ContinueRequest",
+        "type": "object"
+      },
+      "Display": {
+        "properties": {
+          "logo_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Uri"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
+          }
+        },
+        "title": "Display",
+        "type": "object"
+      },
+      "ECJWK": {
+        "properties": {
+          "alg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alg"
+          },
+          "crv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crv"
+          },
+          "d": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "D"
+          },
+          "e": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "E"
+          },
+          "key_opts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KeyOptions"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Opts"
+          },
+          "kid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kid"
+          },
+          "kty": {
+            "$ref": "#/components/schemas/KeyType"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
+          },
+          "use": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeyUse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X"
+          },
+          "x5c": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5C"
+          },
+          "x5t": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5T"
+          },
+          "x5t#S256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5T#S256"
+          },
+          "x5u": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5U"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "required": [
+          "kty"
+        ],
+        "title": "ECJWK",
+        "type": "object"
+      },
+      "ErrorCode": {
+        "enum": [
+          "invalid_request",
+          "invalid_client",
+          "invalid_interaction",
+          "invalid_flag",
+          "invalid_rotation",
+          "key_rotation_not_supported",
+          "invalid_continuation",
+          "user_denied",
+          "request_denied",
+          "unknown_user",
+          "unknown_interaction",
+          "too_fast",
+          "too_many_attempts"
+        ],
+        "title": "ErrorCode",
+        "type": "string"
+      },
+      "FinishInteraction": {
+        "properties": {
+          "hash_method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HashMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "$ref": "#/components/schemas/FinishInteractionMethod"
+          },
+          "nonce": {
+            "title": "Nonce",
+            "type": "string"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "uri",
+          "nonce"
+        ],
+        "title": "FinishInteraction",
+        "type": "object"
+      },
+      "FinishInteractionMethod": {
+        "enum": [
+          "redirect",
+          "push"
+        ],
+        "title": "FinishInteractionMethod",
+        "type": "string"
+      },
+      "GNAPErrorDetail": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "GNAPErrorDetail",
+        "type": "object"
+      },
+      "GNAPServiceDiscovery": {
+        "properties": {
+          "assertion_formats_supported": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectAssertionFormat"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assertion Formats Supported"
+          },
+          "grant_request_endpoint": {
+            "title": "Grant Request Endpoint",
+            "type": "string"
+          },
+          "interaction_finish_methods_supported": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FinishInteractionMethod"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interaction Finish Methods Supported"
+          },
+          "interaction_start_modes_supported": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StartInteractionMethod"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Interaction Start Modes Supported"
+          },
+          "key_proofs_supported": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProofMethod"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Proofs Supported"
+          },
+          "key_rotation_supported": {
+            "default": false,
+            "title": "Key Rotation Supported",
+            "type": "boolean"
+          },
+          "sub_id_formats_supported": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectIdentifierFormat"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Id Formats Supported"
+          }
+        },
+        "required": [
+          "grant_request_endpoint"
+        ],
+        "title": "GNAPServiceDiscovery",
+        "type": "object"
+      },
+      "GrantRequest": {
+        "properties": {
+          "access_token": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessTokenRequest"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AccessTokenRequest"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Access Token"
+          },
+          "client": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/Client"
+              }
+            ],
+            "title": "Client"
+          },
+          "interact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InteractionRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubjectRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/components/schemas/User"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          }
+        },
+        "required": [
+          "access_token",
+          "client"
+        ],
+        "title": "GrantRequest",
+        "type": "object"
+      },
+      "GrantResponse": {
+        "properties": {
+          "access_token": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessTokenResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Continue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GNAPErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instance_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance Id"
+          },
+          "interact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InteractionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubjectResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "user_handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Handle"
+          }
+        },
+        "title": "GrantResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HashMethod": {
+        "enum": [
+          "sha-256",
+          "sha-512",
+          "sha3-256",
+          "sha3-384",
+          "sha3-512"
+        ],
+        "title": "HashMethod",
+        "type": "string"
+      },
+      "Hints": {
+        "properties": {
+          "ui_locales": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ui Locales"
+          }
+        },
+        "title": "Hints",
+        "type": "object"
+      },
+      "InteractionRequest": {
+        "properties": {
+          "finish": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinishInteraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hints": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Hints"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "items": {
+              "$ref": "#/components/schemas/StartInteractionMethod"
+            },
+            "title": "Start",
+            "type": "array"
+          }
+        },
+        "required": [
+          "start"
+        ],
+        "title": "InteractionRequest",
+        "type": "object"
+      },
+      "InteractionResponse": {
+        "properties": {
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App"
+          },
+          "expires_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In"
+          },
+          "finish": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finish"
+          },
+          "redirect": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redirect"
+          },
+          "user_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Code"
+          },
+          "user_code_uri": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserCodeURI"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "InteractionResponse",
+        "type": "object"
+      },
+      "JWKS": {
+        "properties": {
+          "keys": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ECJWK"
+                },
+                {
+                  "$ref": "#/components/schemas/RSAJWK"
+                },
+                {
+                  "$ref": "#/components/schemas/SymmetricJWK"
+                }
+              ]
+            },
+            "title": "Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "keys"
+        ],
+        "title": "JWKS",
+        "type": "object"
+      },
+      "Key": {
+        "properties": {
+          "cert": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cert"
+          },
+          "cert#S256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cert#S256"
+          },
+          "jwk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ECJWK"
+              },
+              {
+                "$ref": "#/components/schemas/RSAJWK"
+              },
+              {
+                "$ref": "#/components/schemas/SymmetricJWK"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jwk"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/Proof"
+          }
+        },
+        "required": [
+          "proof"
+        ],
+        "title": "Key",
+        "type": "object"
+      },
+      "KeyOptions": {
+        "enum": [
+          "sign",
+          "verify",
+          "encrypt",
+          "decrypt",
+          "wrapKey",
+          "unwrapKey",
+          "deriveKey",
+          "deriveBits"
+        ],
+        "title": "KeyOptions",
+        "type": "string"
+      },
+      "KeyType": {
+        "enum": [
+          "EC",
+          "RSA",
+          "oct"
+        ],
+        "title": "KeyType",
+        "type": "string"
+      },
+      "KeyUse": {
+        "enum": [
+          "sig",
+          "enc"
+        ],
+        "title": "KeyUse",
+        "type": "string"
+      },
+      "Proof": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/ProofMethod"
+          }
+        },
+        "required": [
+          "method"
+        ],
+        "title": "Proof",
+        "type": "object"
+      },
+      "ProofMethod": {
+        "enum": [
+          "httpsig",
+          "mtls",
+          "jwsd",
+          "jws",
+          "test"
+        ],
+        "title": "ProofMethod",
+        "type": "string"
+      },
+      "RSAJWK": {
+        "properties": {
+          "alg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alg"
+          },
+          "d": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "D"
+          },
+          "dp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dp"
+          },
+          "dq": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dq"
+          },
+          "e": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "E"
+          },
+          "key_opts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KeyOptions"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Opts"
+          },
+          "kid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kid"
+          },
+          "kty": {
+            "$ref": "#/components/schemas/KeyType"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
+          },
+          "oth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oth"
+          },
+          "p": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P"
+          },
+          "q": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Q"
+          },
+          "qi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qi"
+          },
+          "r": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R"
+          },
+          "t": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T"
+          },
+          "use": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeyUse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x5c": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5C"
+          },
+          "x5t": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5T"
+          },
+          "x5t#S256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5T#S256"
+          },
+          "x5u": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5U"
+          }
+        },
+        "required": [
+          "kty"
+        ],
+        "title": "RSAJWK",
+        "type": "object"
+      },
+      "StartInteractionMethod": {
+        "enum": [
+          "redirect",
+          "app",
+          "user_code",
+          "user_code_uri"
+        ],
+        "title": "StartInteractionMethod",
+        "type": "string"
+      },
+      "Status": {
+        "enum": [
+          "STATUS_OK_",
+          "STATUS_FAIL_"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "StatusResponse": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "StatusResponse",
+        "type": "object"
+      },
+      "SubjectAssertion": {
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/SubjectAssertionFormat"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format",
+          "value"
+        ],
+        "title": "SubjectAssertion",
+        "type": "object"
+      },
+      "SubjectAssertionFormat": {
+        "enum": [
+          "id_token",
+          "saml2"
+        ],
+        "title": "SubjectAssertionFormat",
+        "type": "string"
+      },
+      "SubjectIdentifier": {
+        "additionalProperties": true,
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/SubjectIdentifierFormat"
+          }
+        },
+        "required": [
+          "format"
+        ],
+        "title": "SubjectIdentifier",
+        "type": "object"
+      },
+      "SubjectIdentifierFormat": {
+        "enum": [
+          "account",
+          "aliases",
+          "did",
+          "email",
+          "iss_sub",
+          "opaque",
+          "phone_number"
+        ],
+        "title": "SubjectIdentifierFormat",
+        "type": "string"
+      },
+      "SubjectRequest": {
+        "properties": {
+          "assertion_formats": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectAssertionFormat"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assertion Formats"
+          },
+          "authentication_context": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authentication Context"
+          },
+          "sub_id_formats": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectIdentifierFormat"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Id Formats"
+          }
+        },
+        "title": "SubjectRequest",
+        "type": "object"
+      },
+      "SubjectResponse": {
+        "properties": {
+          "assertions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectAssertion"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assertions"
+          },
+          "sub_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectIdentifier"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Ids"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO8610 date string",
+            "title": "Updated At"
+          }
+        },
+        "title": "SubjectResponse",
+        "type": "object"
+      },
+      "SymmetricJWK": {
+        "properties": {
+          "alg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alg"
+          },
+          "k": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "K"
+          },
+          "key_opts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KeyOptions"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Opts"
+          },
+          "kid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kid"
+          },
+          "kty": {
+            "$ref": "#/components/schemas/KeyType"
+          },
+          "use": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KeyUse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x5c": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5C"
+          },
+          "x5t": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5T"
+          },
+          "x5t#S256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5T#S256"
+          },
+          "x5u": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X5U"
+          }
+        },
+        "required": [
+          "kty"
+        ],
+        "title": "SymmetricJWK",
+        "type": "object"
+      },
+      "TokenManagementInfo": {
+        "properties": {
+          "access_token": {
+            "$ref": "#/components/schemas/AccessTokenResponse"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri",
+          "access_token"
+        ],
+        "title": "TokenManagementInfo",
+        "type": "object"
+      },
+      "User": {
+        "properties": {
+          "assertions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectAssertion"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assertions"
+          },
+          "sub_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubjectIdentifier"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sub Ids"
+          }
+        },
+        "title": "User",
+        "type": "object"
+      },
+      "UserCodeURI": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "uri"
+        ],
+        "title": "UserCodeURI",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "FastAPI",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/.well-known/jwk.json": {
+      "get": {
+        "operationId": "get_jwk__well_known_jwk_json_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ECJWK"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RSAJWK"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SymmetricJWK"
+                    }
+                  ],
+                  "title": "Response Get Jwk  Well Known Jwk Json Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Jwk"
+      }
+    },
+    "/.well-known/jwks.json": {
+      "get": {
+        "operationId": "get_jwks__well_known_jwks_json_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JWKS"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Jwks"
+      }
+    },
+    "/.well-known/public.pem": {
+      "get": {
+        "operationId": "get_public_pem__well_known_public_pem_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/x-pem-file": {}
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Public Pem"
+      }
+    },
+    "/continue": {
+      "delete": {
+        "operationId": "delete_transaction_continue_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continue_reference",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continue Reference"
+            }
+          },
+          {
+            "in": "header",
+            "name": "client-cert",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client-Cert"
+            }
+          },
+          {
+            "in": "header",
+            "name": "detached-jws",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detached-Jws"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Transaction"
+      },
+      "post": {
+        "operationId": "continue_transaction_continue_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "continue_reference",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continue Reference"
+            }
+          },
+          {
+            "in": "header",
+            "name": "client-cert",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client-Cert"
+            }
+          },
+          {
+            "in": "header",
+            "name": "detached-jws",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detached-Jws"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ContinueRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Continue Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Continue Transaction"
+      }
+    },
+    "/continue/{continue_reference}": {
+      "delete": {
+        "operationId": "delete_transaction_continue__continue_reference__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "continue_reference",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continue Reference"
+            }
+          },
+          {
+            "in": "header",
+            "name": "client-cert",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client-Cert"
+            }
+          },
+          {
+            "in": "header",
+            "name": "detached-jws",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detached-Jws"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Transaction"
+      },
+      "post": {
+        "operationId": "continue_transaction_continue__continue_reference__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "continue_reference",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Continue Reference"
+            }
+          },
+          {
+            "in": "header",
+            "name": "client-cert",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client-Cert"
+            }
+          },
+          {
+            "in": "header",
+            "name": "detached-jws",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detached-Jws"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ContinueRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Continue Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Continue Transaction"
+      }
+    },
+    "/interaction/code": {
+      "get": {
+        "operationId": "user_code_input_interaction_code_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "User Code Input"
+      },
+      "post": {
+        "operationId": "user_code_finish_interaction_code_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_user_code_finish_interaction_code_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "User Code Finish"
+      }
+    },
+    "/interaction/consent/{transaction_id}": {
+      "post": {
+        "operationId": "consent_interaction_consent__transaction_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "title": "Transaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_consent_interaction_consent__transaction_id__post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Consent"
+      }
+    },
+    "/interaction/redirect/{transaction_id}": {
+      "get": {
+        "operationId": "redirect_interaction_redirect__transaction_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "title": "Transaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Redirect"
+      }
+    },
+    "/saml2/sp/authn/{transaction_id}": {
+      "get": {
+        "operationId": "authenticate_saml2_sp_authn__transaction_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "transaction_id",
+            "required": true,
+            "schema": {
+              "title": "Transaction Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Authenticate"
+      }
+    },
+    "/saml2/sp/discovery-response": {
+      "get": {
+        "operationId": "discovery_service_response_saml2_sp_discovery_response_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target"
+            }
+          },
+          {
+            "in": "query",
+            "name": "entityID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Entityid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Discovery Service Response"
+      }
+    },
+    "/saml2/sp/metadata": {
+      "get": {
+        "operationId": "metadata_saml2_sp_metadata_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/xml": {}
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Metadata"
+      }
+    },
+    "/saml2/sp/saml2-acs": {
+      "post": {
+        "description": "Assertion consumer service, receives POSTs from SAML2 IdP's",
+        "operationId": "assertion_consumer_service_saml2_sp_saml2_acs_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_assertion_consumer_service_saml2_sp_saml2_acs_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assertion Consumer Service"
+      }
+    },
+    "/status/healthy": {
+      "get": {
+        "operationId": "healthy_status_healthy_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Healthy"
+      }
+    },
+    "/token/{token_reference}": {
+      "delete": {
+        "operationId": "token_management_token__token_reference__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_reference",
+            "required": true,
+            "schema": {
+              "title": "Token Reference",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "client-cert",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client-Cert"
+            }
+          },
+          {
+            "in": "header",
+            "name": "detached-jws",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detached-Jws"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Token Management"
+      },
+      "post": {
+        "operationId": "token_rotation_token__token_reference__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token_reference",
+            "required": true,
+            "schema": {
+              "title": "Token Reference",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Token Rotation"
+      }
+    },
+    "/transaction": {
+      "options": {
+        "operationId": "transaction_discovery_transaction_options",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GNAPServiceDiscovery"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Transaction Discovery"
+      },
+      "post": {
+        "operationId": "transaction_transaction_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "client-cert",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client-Cert"
+            }
+          },
+          {
+            "in": "header",
+            "name": "detached-jws",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detached-Jws"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Transaction"
+      }
+    }
+  }
+}

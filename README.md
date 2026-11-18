@@ -8,10 +8,18 @@ However some updates have been back-ported:
 
 - Make default hash algorithm SHA256 instead of SHA3-512. https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#appendix-A-2.9.2.1.1
 
-Some fixes have been applied to the typescript-client types extracted from the local server https://api.eduid.docker/auth/openapi.json:
+The `src/typescript-client` types were originally generated with openapi-typescript-codegen from the server OpenAPI. They are now
+hand-patched, not regenerated, at sunet-auth-server 0b09663. `openapi.json` is the server OpenAPI at that commit. Do NOT run `npm run generate-types`
+(it would overwrite the manual edits below). Manual patches:
 
 - AccessTokenRequest.access = null fixed to Array<string | Access>
 - commented out export OpenAPI and OpenAPIConfig in typescript-client
+- Manage type (Manage.ts) replaced by the server's TokenManagementInfo (AccessTokenResponse.manage); Manage.ts removed
+- ClientKey type is named ClientKey (the server schema calls it Key)
+- added models ErrorCode, GNAPErrorDetail and TokenManagementInfo, exported from typescript-client/index.ts
+- GrantResponse: added `error?: GNAPErrorDetail`
+- ProofMethod: kept all existing values, added `HTTPSIG = "httpsig"`, marked `HTTPSIGN` as `@deprecated` (server will support httpsig soon)
+- FinishInteraction.hash_method is optional with no default (the client still sends the value explicitly)
 
 The differences between version 10 and current last available version (v. 20) can be found in this diff: https://author-tools.ietf.org/iddiff?url1=draft-ietf-gnap-core-protocol-10&url2=draft-ietf-gnap-core-protocol-20&difftype=--html
 

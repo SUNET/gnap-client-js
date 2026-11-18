@@ -11,10 +11,21 @@ import {
   setStorageInteractionExpirationTime,
   setStorageTransactionURL,
 } from "./sessionStorage";
-import { ContinueRequestAfterInteraction, GrantRequest, ProofMethod, GrantResponse } from "../typescript-client";
+import {
+  ContinueRequestAfterInteraction,
+  GrantRequest,
+  ProofMethod,
+  GrantResponse,
+} from "../typescript-client";
 import { createJWSRequestInit } from "./securedRequestInit";
 import { HTTPMethods } from "./utils";
 import { validateClientKeysJWK } from "./clientKeys";
+import {
+  GNAPError,
+  isTerminalGNAPError,
+  normalizeGNAPErrorValue,
+  parseErrorResponse,
+} from "./error";
 
 /**
  * Send a GrantRequest, manage Response errors and route to the right flow based on the type of GrantResponse
@@ -34,7 +45,7 @@ export async function fetchGrantResponse(
   body: GrantRequest | ContinueRequestAfterInteraction,
   proofMethod: ProofMethod,
   clientKeysJWK: StorageKeysJWK,
-  boundAccessToken?: string
+  boundAccessToken?: string,
 ): Promise<GrantResponse> {
   try {
     /**
@@ -63,7 +74,14 @@ export async function fetchGrantResponse(
     // sign the request with the client's private key
     let requestInit: RequestInit;
     if (proofMethod === ProofMethod.JWS || proofMethod === ProofMethod.JWSD) {
-      requestInit = await createJWSRequestInit(proofMethod, body, clientKeysJWK.privateJWK, htm, url, boundAccessToken);
+      requestInit = await createJWSRequestInit(
+        proofMethod,
+        body,
+        clientKeysJWK.privateJWK,
+        htm,
+        url,
+        boundAccessToken,
+      );
     } else {
       throw new Error("ProofMethod not supported");
     }
@@ -76,21 +94,33 @@ export async function fetchGrantResponse(
      * https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#name-error-response
      */
 
-    // Error management / definitions
-    // Back-end seems to answer with http 400 and "details" in the body when there is an error
-    // Response format seems to differ from GNAP Error Response
-    // https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#response-error
-
-    // It is a given that the server will always answer with http 4xx when there is an error? Sometime servers answer 2xx and a error json as a payload
     if (!response.ok) {
-      // Sometimes the backend response is pure text (no json), for example "JWS could not be deserialized"
-      const errorResponse = await response.json();
-      console.error("fetchGrantResponse Error", errorResponse);
-      // TODO: IF THERE IS A ERROR SHOULD THE SESSION STORAGE BE CLEARED?
-      throw new Error(errorResponse.details);
+      // body may be GNAP error JSON, FastAPI detail, legacy details or plain text
+      throw await parseErrorResponse(response);
     }
 
     const grantResponse: GrantResponse = await response.json();
+
+    if (
+      typeof grantResponse !== "object" ||
+      grantResponse === null ||
+      Array.isArray(grantResponse)
+    ) {
+      throw new Error("Invalid GrantResponse body");
+    }
+
+    // Some servers answer 2xx with an error object (or string) in the GrantResponse
+    const grantError: unknown = grantResponse.error;
+    if (grantError) {
+      const normalized = normalizeGNAPErrorValue(grantError);
+      throw new GNAPError(
+        normalized.message,
+        response.status,
+        normalized.code,
+        normalized.description,
+        grantResponse,
+      );
+    }
 
     /**
      * NOTE: It seems not possible for fetchGrantResponse() to distinguish different GrantRequest flows
@@ -276,14 +306,18 @@ export async function fetchGrantResponse(
         // Force the browser redirect
         window.location.href = interactObject.redirect;
       } else {
-        const notImplementedErrorText = "Only Interact Redirect flow has been implemented";
+        const notImplementedErrorText =
+          "Only Interact Redirect flow has been implemented";
         console.error(notImplementedErrorText);
         throw new Error(notImplementedErrorText);
       }
     }
     // specific for the Interaction Flow
     // if there has been stored some information before in Session and the state is APPROVED/FINALIZED, then clean the Storage
-    else if (getStorageGrantResponse() && (grantResponse.access_token || grantResponse.subject)) {
+    else if (
+      getStorageGrantResponse() &&
+      (grantResponse.access_token || grantResponse.subject)
+    ) {
       /**
        *  3.2. Access Tokens
        *
@@ -293,7 +327,6 @@ export async function fetchGrantResponse(
        *
        * https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#name-access-tokens
        */
-      // IF THERE IS A ERROR SHOULD THE SESSION STORAGE BE CLEARED?
 
       /**
        * if the state is FINALIZED => clear the GrantRequest and grantResponse
@@ -315,6 +348,13 @@ export async function fetchGrantResponse(
     return grantResponse;
   } catch (error) {
     console.error("fetchGrantResponse Error", error);
+    if (isTerminalGNAPError(error)) {
+      // The grant is finished: clear transaction state, but never the client keys (own lifecycle)
+      clearStorageTransactionURL();
+      clearStorageGrantRequest();
+      clearStorageGrantResponse();
+      clearStorageInteractionExpirationTime();
+    }
     throw error;
   }
 }

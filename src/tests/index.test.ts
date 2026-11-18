@@ -1,23 +1,14 @@
-import { add, sub } from "../index";
+import * as lib from "../index";
 
-describe("Utility | Main", () => {
-  it("add - should add the given two numbers", async () => {
-    expect(add(4, 2)).toEqual(6);
+describe("Public API", () => {
+  it("exports the main functions and error helpers", () => {
+    expect(typeof lib.fetchGrantResponse).toBe("function");
+    expect(typeof lib.continueGrantRequest).toBe("function");
+    expect(typeof lib.redirectURIStart).toBe("function");
+    expect(typeof lib.parseErrorResponse).toBe("function");
+    expect(typeof lib.isTerminalGNAPError).toBe("function");
+    expect(lib.GNAPError).toBeDefined();
+    expect(lib.ErrorCode.USER_DENIED).toBe("user_denied");
+    expect(lib.ProofMethod.HTTPSIG).toBe("httpsig");
   });
-
-  it("sub - should subtract the given two numbers", async () => {
-    expect(sub(4, 2)).toEqual(2);
-  });
-});
-
-import { sayHi } from "../index";
-
-test("Returns a greeting as a string", function () {
-  // Test some stuff...
-  expect(typeof sayHi()).toBe("string");
-  expect(sayHi().includes("there")).toBe(true);
-  expect(sayHi("Merlin").includes("Merlin")).toBe(true);
-  expect(sayHi("Merlin")).toContain("Merlin");
-  expect(sayHi()).toBeTruthy();
-  expect(sayHi()).not.toHaveLength(0);
 });

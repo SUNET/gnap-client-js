@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { AccessTokenResponse } from "./AccessTokenResponse";
 import type { Continue } from "./Continue";
+import type { GNAPErrorDetail } from "./GNAPErrorDetail";
 import type { InteractionResponse } from "./InteractionResponse";
 import type { SubjectResponse } from "./SubjectResponse";
 
@@ -17,4 +18,5 @@ export type GrantResponse = {
   interact?: InteractionResponse;
   subject?: SubjectResponse;
   instance_id?: string;
+  error?: GNAPErrorDetail;
 };
