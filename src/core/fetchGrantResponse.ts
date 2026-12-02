@@ -402,32 +402,36 @@ export async function fetchGrantResponse(
     // if there has been stored some information before in Session and the state is APPROVED/FINALIZED, then clean the Storage
     else if (
       options.persist !== false &&
-      hasStoredGrantResponse() &&
       (grantResponse.access_token || grantResponse.subject)
     ) {
-      /**
-       *  3.2. Access Tokens
-       *
-       * If the AS has successfully granted one or more access tokens to the client instance,
-       * the AS responds with the access_token field. This field contains either a single access token
-       * as described in Section 3.2.1 or an array of access tokens as described in Section 3.2.2.
-       *
-       * https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#name-access-tokens
-       */
+      // Direct approval (no interaction): there is nothing stored to clean, but the client keys may have been
+      // generated internally (redirectURIStart) and are needed later (continue, token management)
+      setStorageClientKeysJWK(clientKeysJWK);
+      if (hasStoredGrantResponse()) {
+        /**
+         *  3.2. Access Tokens
+         *
+         * If the AS has successfully granted one or more access tokens to the client instance,
+         * the AS responds with the access_token field. This field contains either a single access token
+         * as described in Section 3.2.1 or an array of access tokens as described in Section 3.2.2.
+         *
+         * https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#name-access-tokens
+         */
 
-      /**
-       * if the state is FINALIZED => clear the GrantRequest and grantResponse
-       * if the state is APPROVED => clear all but keep what is needed for renew the token
-       */
+        /**
+         * if the state is FINALIZED => clear the GrantRequest and grantResponse
+         * if the state is APPROVED => clear all but keep what is needed for renew the token
+         */
 
-      clearStorageTransactionURL();
-      clearStorageGrantRequest();
-      // GrantResponse is cleared here because there are other flows where the AS can answer directly with the access_token without
-      // needing an Interaction flow. For example:  1.6.5. Software-only Authorization, or pre-agreed keys?
-      clearStorageGrantResponse();
+        clearStorageTransactionURL();
+        clearStorageGrantRequest();
+        // GrantResponse is cleared here because there are other flows where the AS can answer directly with the access_token without
+        // needing an Interaction flow. For example:  1.6.5. Software-only Authorization, or pre-agreed keys?
+        clearStorageGrantResponse();
 
-      // if the flow comes here, the interaction is finished
-      clearStorageInteractionExpirationTime();
+        // if the flow comes here, the interaction is finished
+        clearStorageInteractionExpirationTime();
+      }
 
       // Keep always the clientKeys in the sessionStorage
       // clientKeys has its own lifecycle separated from the GrantRequest lifecycle

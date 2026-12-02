@@ -103,9 +103,9 @@ export async function redirectURIFinish(
     httpsig = {
       ...httpsigOptions,
       ...(proof.alg && { alg: proof.alg as HttpsigAlgorithm }),
-      ...(proof["content-digest-alg"] && {
-        contentDigestAlg: proof["content-digest-alg"] as ContentDigestAlgorithm,
-      }),
+      // an omitted content-digest-alg means sha-256: it must not be overridden by the caller's options
+      contentDigestAlg: (proof["content-digest-alg"] ??
+        "sha-256") as ContentDigestAlgorithm,
     };
   }
 

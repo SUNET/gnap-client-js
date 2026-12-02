@@ -294,3 +294,71 @@ describe("bodyless GET/HEAD jws", () => {
     },
   );
 });
+
+describe("direct approval persists client keys", () => {
+  const approve = (persist?: boolean) => {
+    global.fetch = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify({ access_token: { value: "at" } }), {
+        status: 200,
+      }),
+    );
+    return fetchGrantResponse(
+      HTTPMethods.POST,
+      "https://as.example/tx",
+      body,
+      ProofMethod.JWSD,
+      keys,
+      undefined,
+      { persist },
+    );
+  };
+
+  it("stores the keys with nothing else stored", async () => {
+    await approve();
+    expect(
+      JSON.parse(store.get("ClientKeysJWK") as string).privateJWK.kid,
+    ).toBe(keys.privateJWK.kid);
+    expect(store.has("GrantRequest")).toBe(false);
+  });
+
+  it("persist:false stores nothing", async () => {
+    await approve(false);
+    expect(store.size).toBe(0);
+  });
+});
+
+describe("redirectURIFinish digest default", () => {
+  it("omitted content-digest-alg stays sha-256 despite httpsigOptions", async () => {
+    const grantRequest = createRedirectURIGrantRequest(
+      "https://app/cb",
+      ["x"],
+      ProofMethod.HTTPSIG,
+      keys.publicJWK as ECJWK,
+    );
+    const finishNonce = grantRequest.interact?.finish?.nonce as string;
+    const tx = "https://as.example/tx";
+    store.set("GrantRequest", JSON.stringify(grantRequest));
+    store.set("TransactionURL", tx);
+    store.set("ClientKeysJWK", JSON.stringify(keys));
+    store.set(
+      "GrantResponse",
+      JSON.stringify({
+        interact: { finish: "as-nonce" },
+        continue: {
+          uri: "https://as.example/continue/1",
+          access_token: { value: "ct" },
+        },
+      }),
+    );
+    const hash = await getInteractionHash(finishNonce, "as-nonce", "ref1", tx);
+    win.location.search = `?hash=${hash}&interact_ref=ref1`;
+    const f = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify({ access_token: { value: "at" } }), {
+        status: 200,
+      }),
+    );
+    global.fetch = f;
+    await redirectURIFinish(undefined, { contentDigestAlg: "sha-512" });
+    expect(f.mock.calls[0][1].headers["Content-Digest"]).toMatch(/^sha-256=:/);
+  });
+});
