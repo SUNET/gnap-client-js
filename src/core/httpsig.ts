@@ -25,8 +25,12 @@ export type HttpsigOptions = {
   alg?: HttpsigAlgorithm;
   /** RFC 9530 digest algorithm for Content-Digest, default "sha-256" */
   contentDigestAlg?: ContentDigestAlgorithm;
-  /** Optional signed nonce (signature parameter) */
-  nonce?: string;
+  /**
+   * Optional signed nonce (signature parameter). Pass a function to get a fresh nonce for every signed request:
+   * a fixed string is reused as is, and an AS that consumes nonces per key (replay protection) rejects the
+   * second request, for example the second poll in pollGrant().
+   */
+  nonce?: string | (() => string);
   /** Signature label, default "sig1" */
   label?: string;
   /** Override created (integer seconds), default now */
@@ -160,10 +164,13 @@ export async function createContentDigest(
 
 /**
  * Serialize a URL the way fetch does (`new URL(url).href`): `https://as.example` becomes `https://as.example/`,
- * default ports are dropped. Use the same string for the signed @target-uri and for the request itself.
+ * default ports are dropped. The fragment is removed because it is never sent in an HTTP request, so the server
+ * could not reconstruct it for @target-uri. Use the same string for the signed @target-uri and for the request itself.
  */
 export function normalizeRequestUrl(url: string): string {
-  return new URL(url).href;
+  const parsed = new URL(url);
+  parsed.hash = "";
+  return parsed.href;
 }
 
 /**
@@ -206,8 +213,11 @@ export async function signHttpMessage(
 
   // @signature-params: inner list of components plus parameters (no alg, see RFC 9635 7.3.1)
   let params = `(${components.map(sfString).join(" ")});created=${created};keyid=${sfString(privateJWK.kid)};tag="gnap"`;
-  if (options.nonce !== undefined)
-    params += `;nonce=${sfString(options.nonce)}`;
+  if (options.nonce !== undefined) {
+    const nonce =
+      typeof options.nonce === "function" ? options.nonce() : options.nonce;
+    params += `;nonce=${sfString(nonce)}`;
+  }
 
   const signatureBase = [
     ...components.map((c) => `"${c}": ${values[c]}`),

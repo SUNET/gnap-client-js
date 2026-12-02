@@ -1,4 +1,6 @@
 import { generateNonce } from "../../core/cryptoUtils";
+import { HttpsigOptions, resolveHttpsigAlgorithm } from "../../core/httpsig";
+import { JWK } from "jose";
 import {
   Access,
   AccessTokenFlags,
@@ -8,6 +10,7 @@ import {
   FinishInteractionMethod,
   GrantRequest,
   InteractionRequest,
+  Proof,
   ProofMethod,
   RSAJWK,
   StartInteractionMethod,
@@ -32,7 +35,8 @@ export function createRedirectURIGrantRequest(
   redirectUrl: string,
   accessArray: Array<string | Access>,
   proofMethod: ProofMethod,
-  publicJWK: ECJWK | RSAJWK | SymmetricJWK
+  publicJWK: ECJWK | RSAJWK | SymmetricJWK,
+  httpsig?: HttpsigOptions
 ): GrantRequest {
   /**
    *  2.1. Requesting Access to Resources
@@ -67,7 +71,7 @@ export function createRedirectURIGrantRequest(
   // https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#name-proving-possession-of-a-key
   const client: Client = {
     key: {
-      proof: { method: proofMethod },
+      proof: createProof(proofMethod, publicJWK, httpsig),
       jwk: publicJWK,
     },
   };
@@ -119,4 +123,25 @@ export function createRedirectURIGrantRequest(
   };
 
   return grantRequest;
+}
+
+/**
+ * httpsig uses the object form of proof: the AS requires "alg" (RFC 9421 algorithm name) there, so it is taken from
+ * the options or derived from the JWK alg. "content-digest-alg" is only declared when it is not the sha-256 default.
+ * The other proof methods use the plain method.
+ */
+function createProof(
+  proofMethod: ProofMethod,
+  publicJWK: ECJWK | RSAJWK | SymmetricJWK,
+  httpsig?: HttpsigOptions
+): Proof {
+  if (proofMethod !== ProofMethod.HTTPSIG) return { method: proofMethod };
+  const proof: Proof = {
+    method: proofMethod,
+    alg: resolveHttpsigAlgorithm(publicJWK as JWK, httpsig?.alg),
+  };
+  if (httpsig?.contentDigestAlg && httpsig.contentDigestAlg !== "sha-256") {
+    proof["content-digest-alg"] = httpsig.contentDigestAlg;
+  }
+  return proof;
 }

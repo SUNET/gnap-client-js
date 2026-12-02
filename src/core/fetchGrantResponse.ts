@@ -373,14 +373,14 @@ export async function fetchGrantResponse(
         // ...
         // If omitted, the interaction response modes returned do not expire but MAY be invalidated by the AS at any time.
         // https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20/#section-3.3-2.12.1
-        if (interactObject.expires_in) {
+        if (interactObject.expires_in && persist) {
           setStorageInteractionExpirationTime(interactObject.expires_in);
         }
         // Force the browser redirect
         window.location.href = interactObject.redirect;
       } else if (interactObject.user_code || interactObject.user_code_uri) {
         // 3.3.3/3.3.4: nothing to do automatically, the caller displays the code (and uri) to the user
-        if (interactObject.expires_in) {
+        if (interactObject.expires_in && persist) {
           setStorageInteractionExpirationTime(interactObject.expires_in);
         }
       } else {

@@ -14,6 +14,11 @@ import {
 } from "../../typescript-client";
 import { getInteractionHash } from "../interactionHash";
 import { continueGrantRequest } from "../../core/continueGrantRequest";
+import {
+  ContentDigestAlgorithm,
+  HttpsigAlgorithm,
+  HttpsigOptions,
+} from "../../core/httpsig";
 
 /**
  *  4.2.1. Completing Interaction with a Browser Redirect to the Callback URI
@@ -87,9 +92,20 @@ export async function redirectURIFinish(
     interact_ref: interactRef,
   };
 
-  const proofMethod: ProofMethod = (
-    (grantRequest.client as Client).key as ClientKey
-  ).proof.method;
+  const proof = ((grantRequest.client as Client).key as ClientKey).proof;
+  const proofMethod: ProofMethod = proof.method;
+
+  // httpsig: the AS verifies the continuation with the settings declared in the GrantRequest proof,
+  // so restore the stored alg and content digest alg instead of falling back to the defaults
+  let httpsig: HttpsigOptions | undefined;
+  if (proofMethod === ProofMethod.HTTPSIG) {
+    httpsig = {
+      ...(proof.alg && { alg: proof.alg as HttpsigAlgorithm }),
+      ...(proof["content-digest-alg"] && {
+        contentDigestAlg: proof["content-digest-alg"] as ContentDigestAlgorithm,
+      }),
+    };
+  }
 
   const continueObject: Continue = previousGrantResponse.continue;
 
@@ -97,6 +113,7 @@ export async function redirectURIFinish(
     proofMethod,
     continueObject,
     continueRequestAfterInteractionBody,
+    { httpsig },
   );
 
   /**
