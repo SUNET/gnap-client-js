@@ -29,6 +29,23 @@ import {
  * in the jws htm (SupportedHTTPMethods), so DELETE requests are rejected until the server fix is released.
  */
 
+async function hasErrorObject(response: Response): Promise<boolean> {
+  try {
+    const text = await response.text();
+    if (!text) return false;
+    const json: unknown = JSON.parse(text);
+    return (
+      typeof json === "object" &&
+      json !== null &&
+      !Array.isArray(json) &&
+      "error" in json &&
+      (json as { error?: unknown }).error != null
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function signedFetch(
   htm: HTTPMethods,
   url: string,
@@ -69,6 +86,11 @@ async function signedFetch(
   }
   const response = await fetch(requestUrl, init);
   if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  // a 2xx response can still carry a GNAP error object: do not report it as success.
+  // The check reads a clone, so the caller (rotateToken) can still read the original body.
+  if (await hasErrorObject(response.clone())) {
     throw await parseErrorResponse(response);
   }
   return response;

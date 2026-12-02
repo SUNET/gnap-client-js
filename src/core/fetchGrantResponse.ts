@@ -318,9 +318,17 @@ export async function fetchGrantResponse(
        * https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#name-completing-interaction-with
        */
       const persist = options.persist !== false;
+      // A continuation (poll without body, or interact_ref) is not the initial GrantRequest: keep the stored
+      // GrantRequest and transaction URL, redirectURIFinish() needs them (finish nonce, proof, hash base).
+      const isContinuation =
+        body === undefined || (body !== null && "interact_ref" in body);
       if (persist) {
-        setStorageTransactionURL(url);
-        setStorageGrantRequest(body as GrantRequest);
+        if (!isContinuation) {
+          // the URL that is actually requested: for httpsig it is normalized (e.g. default port dropped),
+          // and the AS hashes the transaction URL it reconstructs from the request
+          setStorageTransactionURL(requestUrl);
+          setStorageGrantRequest(body as GrantRequest);
+        }
         setStorageGrantResponse(grantResponse);
         setStorageClientKeysJWK(clientKeysJWK);
       }

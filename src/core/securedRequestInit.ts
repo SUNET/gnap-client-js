@@ -112,6 +112,23 @@ export async function createJWSRequestInit(
   // htm in the JWS header stays the real HTTP method.
   const jsonBody = hasBody ? JSON.stringify(body) : "{}";
 
+  // fetch rejects a body on GET and HEAD, so the workaround above is limited to methods that allow content.
+  // Without content the signature over an empty payload goes in the Detached-JWS header, for jws and jwsd.
+  // https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20/#section-7.3.4-9
+  if (!hasBody && (htm === HTTPMethods.GET || htm === HTTPMethods.HEAD)) {
+    const emptyJws = await new CompactSign(new Uint8Array(0))
+      .setProtectedHeader(jwsHeader)
+      .sign(privateKeyLike);
+    const parts = emptyJws.split(".");
+    let headers: Record<string, string> = {
+      "Detached-JWS": parts[0] + ".." + parts[2],
+    };
+    if (boundAccessToken) {
+      headers = { ...headers, Authorization: `GNAP ${boundAccessToken}` };
+    }
+    return { method: htm, headers };
+  }
+
   let headers;
   let payload: string;
 

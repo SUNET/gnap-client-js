@@ -29,6 +29,7 @@ export type HttpsigOptions = {
    * Optional signed nonce (signature parameter). Pass a function to get a fresh nonce for every signed request:
    * a fixed string is reused as is, and an AS that consumes nonces per key (replay protection) rejects the
    * second request, for example the second poll in pollGrant().
+   * Default: a random nonce is generated for every signed request (sunet-auth-server requires one).
    */
   nonce?: string | (() => string);
   /** Signature label, default "sig1" */
@@ -103,13 +104,23 @@ const DIGEST_HASH: Record<ContentDigestAlgorithm, string> = {
   "sha-512": "SHA-512",
 };
 
-function getSubtle(): SubtleCrypto {
+function getCrypto(): Crypto {
   const c: Crypto | undefined =
     (globalThis as { crypto?: Crypto }).crypto ??
     (globalThis as unknown as { window?: { crypto?: Crypto } }).window?.crypto;
   if (!c?.subtle)
     throw new Error("httpsig: WebCrypto (crypto.subtle) not available");
-  return c.subtle;
+  return c;
+}
+
+function getSubtle(): SubtleCrypto {
+  return getCrypto().subtle;
+}
+
+/** 128 random bits, hex */
+function randomNonce(): string {
+  const bytes = getCrypto().getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 function toBase64(bytes: ArrayBuffer): string {
@@ -213,11 +224,11 @@ export async function signHttpMessage(
 
   // @signature-params: inner list of components plus parameters (no alg, see RFC 9635 7.3.1)
   let params = `(${components.map(sfString).join(" ")});created=${created};keyid=${sfString(privateJWK.kid)};tag="gnap"`;
-  if (options.nonce !== undefined) {
-    const nonce =
-      typeof options.nonce === "function" ? options.nonce() : options.nonce;
-    params += `;nonce=${sfString(nonce)}`;
-  }
+  const nonce =
+    typeof options.nonce === "function"
+      ? options.nonce()
+      : options.nonce ?? randomNonce();
+  params += `;nonce=${sfString(nonce)}`;
 
   const signatureBase = [
     ...components.map((c) => `"${c}": ${values[c]}`),

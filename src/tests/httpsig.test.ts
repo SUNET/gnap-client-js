@@ -35,23 +35,40 @@ async function genKey(
 }
 
 describe("signHttpMessage", () => {
+  it("generates a fresh random nonce per request by default", async () => {
+    const { privateJWK } = await createClientKeysJWKPairES256();
+    const sign = () =>
+      signHttpMessage({
+        method: "POST",
+        url: "https://as.example.org/c",
+        privateJWK,
+      });
+    const nonceOf = (r: { headers: Record<string, string> }) =>
+      r.headers["Signature-Input"].match(/;nonce="([0-9a-f]{32})"/)?.[1];
+    const a = nonceOf(await sign());
+    const b = nonceOf(await sign());
+    expect(a).toBeDefined();
+    expect(b).toBeDefined();
+    expect(a).not.toBe(b);
+  });
+
   it("known answer: signature base and headers (no body, no token)", async () => {
     const { privateJWK } = await createClientKeysJWKPairES256();
     const r = await signHttpMessage({
       method: "POST",
       url: "https://as.example.org/continue/abc",
       privateJWK: { ...privateJWK, kid: "kid-1" },
-      options: { created: 1700000000 },
+      options: { created: 1700000000, nonce: "n-1" },
     });
     expect(r.signatureBase).toBe(
       [
         '"@method": POST',
         '"@target-uri": https://as.example.org/continue/abc',
-        '"@signature-params": ("@method" "@target-uri");created=1700000000;keyid="kid-1";tag="gnap"',
+        '"@signature-params": ("@method" "@target-uri");created=1700000000;keyid="kid-1";tag="gnap";nonce="n-1"',
       ].join("\n"),
     );
     expect(r.headers["Signature-Input"]).toBe(
-      'sig1=("@method" "@target-uri");created=1700000000;keyid="kid-1";tag="gnap"',
+      'sig1=("@method" "@target-uri");created=1700000000;keyid="kid-1";tag="gnap";nonce="n-1"',
     );
     expect(r.headers["Content-Digest"]).toBeUndefined();
     expect(r.headers["Authorization"]).toBeUndefined();

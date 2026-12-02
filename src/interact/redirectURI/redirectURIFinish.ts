@@ -31,6 +31,7 @@ import {
  */
 export async function redirectURIFinish(
   hashMethod?: HashMethod,
+  httpsigOptions?: HttpsigOptions, // httpsig only: for example a nonce factory; alg and digest alg are restored from the GrantRequest
 ): Promise<GrantResponse> {
   // the client can self-configure, by reading the values of GrantRequest and GrantResponse
   // Expected to find SessionStorage because it is a Redirect-based Interaction flow
@@ -100,6 +101,7 @@ export async function redirectURIFinish(
   let httpsig: HttpsigOptions | undefined;
   if (proofMethod === ProofMethod.HTTPSIG) {
     httpsig = {
+      ...httpsigOptions,
       ...(proof.alg && { alg: proof.alg as HttpsigAlgorithm }),
       ...(proof["content-digest-alg"] && {
         contentDigestAlg: proof["content-digest-alg"] as ContentDigestAlgorithm,

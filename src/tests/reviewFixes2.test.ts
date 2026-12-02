@@ -7,7 +7,11 @@ import {
   createClientKeysJWKPairES256,
   fetchGrantResponse,
   redirectURIFinish,
+  createJWSRequestInit,
+  revokeToken,
+  rotateToken,
 } from "../index";
+import { decodeProtectedHeader } from "jose";
 import { signHttpMessage, normalizeRequestUrl } from "../core/httpsig";
 import { createRedirectURIGrantRequest } from "../interact/redirectURI/createRedirectURIGrantRequest";
 import { getInteractionHash } from "../interact/interactionHash";
@@ -189,4 +193,104 @@ describe("redirectURIFinish httpsig settings", () => {
     const init = f.mock.calls[0][1];
     expect(init.headers["Content-Digest"]).toMatch(/^sha-512=:/);
   });
+});
+
+describe("persisted transaction URL and continuations", () => {
+  const interact = { interact: { redirect: "https://as/i" } };
+  const respond = (o: unknown) =>
+    (global.fetch = jest
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(o), { status: 200 })));
+
+  it("httpsig: stores the normalized request URL", async () => {
+    respond(interact);
+    await fetchGrantResponse(
+      HTTPMethods.POST,
+      "https://as.example:443/transaction#x",
+      body,
+      ProofMethod.HTTPSIG,
+      keys,
+    );
+    expect(store.get("TransactionURL")).toBe("https://as.example/transaction");
+  });
+
+  it("bodyless continuation keeps GrantRequest and TransactionURL", async () => {
+    store.set("GrantRequest", '{"orig":1}');
+    store.set("TransactionURL", "https://as.example/transaction");
+    respond({
+      ...interact,
+      continue: { uri: "https://as/c/2", access_token: { value: "t" } },
+    });
+    await fetchGrantResponse(
+      HTTPMethods.POST,
+      "https://as/c/1",
+      undefined,
+      ProofMethod.JWSD,
+      keys,
+      "ct",
+    );
+    expect(store.get("GrantRequest")).toBe('{"orig":1}');
+    expect(store.get("TransactionURL")).toBe("https://as.example/transaction");
+    expect(JSON.parse(store.get("GrantResponse") as string).continue.uri).toBe(
+      "https://as/c/2",
+    );
+  });
+});
+
+describe("2xx response with a GNAP error", () => {
+  const manage = { uri: "https://as/t/1", access_token: { value: "mt" } };
+  const errBody = () =>
+    new Response(JSON.stringify({ error: { code: "invalid_request" } }), {
+      status: 200,
+    });
+
+  it("revokeToken throws", async () => {
+    global.fetch = jest.fn().mockResolvedValue(errBody());
+    await expect(
+      revokeToken(ProofMethod.JWSD, manage, keys),
+    ).rejects.toMatchObject({ code: "invalid_request" });
+  });
+
+  it("rotateToken throws the GNAP error, not the generic one", async () => {
+    global.fetch = jest.fn().mockResolvedValue(errBody());
+    await expect(
+      rotateToken(ProofMethod.JWSD, manage, keys),
+    ).rejects.toMatchObject({ code: "invalid_request" });
+  });
+
+  it("rotateToken still reads the body of a good response", async () => {
+    global.fetch = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify({ access_token: { value: "new" } }), {
+        status: 200,
+      }),
+    );
+    expect((await rotateToken(ProofMethod.JWSD, manage, keys)).value).toBe(
+      "new",
+    );
+  });
+});
+
+describe("bodyless GET/HEAD jws", () => {
+  it.each([ProofMethod.JWS, ProofMethod.JWSD])(
+    "%s: no body, signature in Detached-JWS",
+    async (pm) => {
+      for (const htm of [HTTPMethods.GET, HTTPMethods.HEAD]) {
+        const init = await createJWSRequestInit(
+          pm,
+          undefined,
+          keys.privateJWK,
+          htm,
+          "https://as/x",
+          "tok",
+        );
+        expect(init.body).toBeUndefined();
+        const h = init.headers as Record<string, string>;
+        const [header, payload, sig] = h["Detached-JWS"].split(".");
+        expect(payload).toBe("");
+        expect(decodeProtectedHeader(`${header}..${sig}`).htm).toBe(htm);
+        expect(h.Authorization).toBe("GNAP tok");
+        expect(() => new Request("https://as/x", init)).not.toThrow();
+      }
+    },
+  );
 });
