@@ -4,6 +4,7 @@ import { Access, ECJWK, GrantRequest, GrantResponse, ProofMethod } from "../../t
 import { createClientKeysJWKPairES256 } from "../../core/clientKeys";
 import { createRedirectURIGrantRequest } from "./createRedirectURIGrantRequest";
 import { HTTPMethods } from "../../core/utils";
+import { HttpsigOptions } from "../../core/httpsig";
 
 /**
  *  1.6.2. Redirect-based Interaction
@@ -28,7 +29,8 @@ export async function redirectURIStart(
   // from here configuration related to generic GNAP protocol
   transactionUrl: string,
   proofMethod: ProofMethod = ProofMethod.JWSD, // technical configuration exposed to user. Is it necessary? Use a default value?
-  clientKeysJWK?: StorageKeysJWK // allow the external application to pass the keys, it could be needed in the case when the keys are already agreed with the server
+  clientKeysJWK?: StorageKeysJWK, // allow the external application to pass the keys, it could be needed in the case when the keys are already agreed with the server
+  httpsig?: HttpsigOptions // only for ProofMethod.HTTPSIG: alg and content digest alg are declared in the GrantRequest proof and used to sign
 ): Promise<GrantResponse> {
   if (!transactionUrl || !redirectUrl) {
     throw new Error("Missing required parameters: transactionUrl, redirectUrl");
@@ -51,7 +53,8 @@ export async function redirectURIStart(
     redirectUrl,
     accessArray,
     proofMethod,
-    clientKeysJWK.publicJWK as ECJWK
+    clientKeysJWK.publicJWK as ECJWK,
+    httpsig
   );
 
   const grantResponse: GrantResponse = await fetchGrantResponse(
@@ -59,7 +62,9 @@ export async function redirectURIStart(
     transactionUrl,
     grantRequest,
     proofMethod,
-    clientKeysJWK
+    clientKeysJWK,
+    undefined,
+    { httpsig }
   );
 
   // Nothing to return because it is expected to forward the browser to the redirect URI (in fetchGrantResponse())

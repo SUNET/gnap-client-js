@@ -1,14 +1,24 @@
-import { getStorageGrantRequest, getStorageGrantResponse, getStorageTransactionURL } from "../../core/sessionStorage";
+import {
+  getStorageGrantRequest,
+  getStorageGrantResponse,
+  getStorageTransactionURL,
+} from "../../core/sessionStorage";
 import {
   Client,
   ClientKey,
   Continue,
   ContinueRequestAfterInteraction,
   GrantResponse,
+  HashMethod,
   ProofMethod,
 } from "../../typescript-client";
 import { getInteractionHash } from "../interactionHash";
 import { continueGrantRequest } from "../../core/continueGrantRequest";
+import {
+  ContentDigestAlgorithm,
+  HttpsigAlgorithm,
+  HttpsigOptions,
+} from "../../core/httpsig";
 
 /**
  *  4.2.1. Completing Interaction with a Browser Redirect to the Callback URI
@@ -19,7 +29,10 @@ import { continueGrantRequest } from "../../core/continueGrantRequest";
  *
  * @returns
  */
-export async function redirectURIFinish(): Promise<GrantResponse> {
+export async function redirectURIFinish(
+  hashMethod?: HashMethod,
+  httpsigOptions?: HttpsigOptions, // httpsig only: for example a nonce factory; alg and digest alg are restored from the GrantRequest
+): Promise<GrantResponse> {
   // the client can self-configure, by reading the values of GrantRequest and GrantResponse
   // Expected to find SessionStorage because it is a Redirect-based Interaction flow
   const grantRequest = getStorageGrantRequest();
@@ -62,7 +75,11 @@ export async function redirectURIFinish(): Promise<GrantResponse> {
     requestFinishNonce,
     responseFinishNonce,
     interactRef,
-    transactionUrl
+    transactionUrl,
+    // explicit argument wins, then the hash_method requested in the GrantRequest, then sha-256
+    hashMethod ??
+      grantRequest.interact?.finish?.hash_method ??
+      HashMethod.SHA_256,
   );
   if (interactionHash !== hashURL) {
     throw new Error("Invalid hash value");
@@ -76,14 +93,29 @@ export async function redirectURIFinish(): Promise<GrantResponse> {
     interact_ref: interactRef,
   };
 
-  const proofMethod: ProofMethod = ((grantRequest.client as Client).key as ClientKey).proof.method;
+  const proof = ((grantRequest.client as Client).key as ClientKey).proof;
+  const proofMethod: ProofMethod = proof.method;
+
+  // httpsig: the AS verifies the continuation with the settings declared in the GrantRequest proof,
+  // so restore the stored alg and content digest alg instead of falling back to the defaults
+  let httpsig: HttpsigOptions | undefined;
+  if (proofMethod === ProofMethod.HTTPSIG) {
+    httpsig = {
+      ...httpsigOptions,
+      ...(proof.alg && { alg: proof.alg as HttpsigAlgorithm }),
+      // an omitted content-digest-alg means sha-256: it must not be overridden by the caller's options
+      contentDigestAlg: (proof["content-digest-alg"] ??
+        "sha-256") as ContentDigestAlgorithm,
+    };
+  }
 
   const continueObject: Continue = previousGrantResponse.continue;
 
   const grantResponse: GrantResponse = await continueGrantRequest(
     proofMethod,
     continueObject,
-    continueRequestAfterInteractionBody
+    continueRequestAfterInteractionBody,
+    { httpsig },
   );
 
   /**
