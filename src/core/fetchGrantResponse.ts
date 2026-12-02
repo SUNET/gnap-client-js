@@ -16,8 +16,14 @@ import {
   GrantRequest,
   ProofMethod,
   GrantResponse,
+  InteractionResponse,
 } from "../typescript-client";
 import { createJWSRequestInit } from "./securedRequestInit";
+import {
+  createHttpsigRequestInit,
+  HttpsigOptions,
+  normalizeRequestUrl,
+} from "./httpsig";
 import { HTTPMethods } from "./utils";
 import { validateClientKeysJWK } from "./clientKeys";
 import {
@@ -26,6 +32,36 @@ import {
   normalizeGNAPErrorValue,
   parseErrorResponse,
 } from "./error";
+
+// getStorageGrantResponse() throws when nothing is stored (e.g. direct approval without interaction)
+function hasStoredGrantResponse(): boolean {
+  try {
+    return !!getStorageGrantResponse();
+  } catch {
+    return false;
+  }
+}
+
+export type FetchGrantOptions = {
+  /**
+   * Take over the interaction handling. When set, the automatic window.location redirect is NOT performed
+   * and no error is thrown for interaction modes the library does not handle: the callback decides what to do
+   * (navigate, show user_code, ...). The GrantResponse is still returned.
+   */
+  onInteract?: (
+    interact: InteractionResponse,
+    grantResponse: GrantResponse,
+  ) => void | Promise<void>;
+  /**
+   * Set to false to leave the session storage untouched (used by polling, where the request body is not a GrantRequest).
+   * Default true.
+   */
+  persist?: boolean;
+  /** Options for the httpsig proof method (alg, content digest alg, nonce, label) */
+  httpsig?: HttpsigOptions;
+  /** Abort the in-flight HTTP request (passed to fetch) */
+  signal?: AbortSignal;
+};
 
 /**
  * Send a GrantRequest, manage Response errors and route to the right flow based on the type of GrantResponse
@@ -42,10 +78,11 @@ import {
 export async function fetchGrantResponse(
   htm: HTTPMethods, // POST for new GrantRequest/Continue, PATCH for modify previous GrantRequests
   url: string,
-  body: GrantRequest | ContinueRequestAfterInteraction,
+  body: GrantRequest | ContinueRequestAfterInteraction | undefined,
   proofMethod: ProofMethod,
   clientKeysJWK: StorageKeysJWK,
   boundAccessToken?: string,
+  options: FetchGrantOptions = {},
 ): Promise<GrantResponse> {
   try {
     /**
@@ -71,6 +108,10 @@ export async function fetchGrantResponse(
      * GrantRequest
      */
 
+    // httpsig signs @target-uri, so sign and fetch the same serialized URL
+    const requestUrl =
+      proofMethod === ProofMethod.HTTPSIG ? normalizeRequestUrl(url) : url;
+
     // sign the request with the client's private key
     let requestInit: RequestInit;
     if (proofMethod === ProofMethod.JWS || proofMethod === ProofMethod.JWSD) {
@@ -82,11 +123,35 @@ export async function fetchGrantResponse(
         url,
         boundAccessToken,
       );
+    } else if (proofMethod === ProofMethod.HTTPSIG) {
+      const { requestInit: httpsigInit } = await createHttpsigRequestInit(
+        body,
+        clientKeysJWK.privateJWK,
+        htm,
+        requestUrl,
+        boundAccessToken,
+        options.httpsig,
+      );
+      requestInit = httpsigInit;
+    } else if (proofMethod === ProofMethod.TEST) {
+      // WARNING: ProofMethod.TEST sends an UNSIGNED request with no proof of possession of the client key.
+      // Only for the SUNET auth-server TestFlow in development. Never use in production.
+      const headers: Record<string, string> = {};
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (boundAccessToken)
+        headers["Authorization"] = `GNAP ${boundAccessToken}`;
+      requestInit = {
+        method: htm,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      };
     } else {
       throw new Error("ProofMethod not supported");
     }
 
-    const response = await fetch(url, requestInit);
+    if (options.signal) requestInit.signal = options.signal;
+
+    const response = await fetch(requestUrl, requestInit);
 
     /**
      * 3.6. Error Response
@@ -252,10 +317,13 @@ export async function fetchGrantResponse(
        * 4.2.1. Completing Interaction with a Browser Redirect to the Callback URI
        * https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#name-completing-interaction-with
        */
-      setStorageTransactionURL(url);
-      setStorageGrantRequest(body as GrantRequest);
-      setStorageGrantResponse(grantResponse);
-      setStorageClientKeysJWK(clientKeysJWK);
+      const persist = options.persist !== false;
+      if (persist) {
+        setStorageTransactionURL(url);
+        setStorageGrantRequest(body as GrantRequest);
+        setStorageGrantResponse(grantResponse);
+        setStorageClientKeysJWK(clientKeysJWK);
+      }
       /**
        *  3.3. Interaction Modes
        *
@@ -294,7 +362,12 @@ export async function fetchGrantResponse(
       // INTERACT - Type REDIRECT
       // TODO: should it be here verified (or choose) between what the server allows and what the client could prefer
       // among the methods the client listed in the GrantRequest interact.start?
-      if (interactObject.redirect) {
+      if (options.onInteract) {
+        if (interactObject.expires_in && persist) {
+          setStorageInteractionExpirationTime(interactObject.expires_in);
+        }
+        await options.onInteract(interactObject, grantResponse);
+      } else if (interactObject.redirect) {
         // expires_in (integer): The number of integer seconds after which this set of interaction responses will expire
         //                       and no longer be usable by the client instance.
         // ...
@@ -305,6 +378,11 @@ export async function fetchGrantResponse(
         }
         // Force the browser redirect
         window.location.href = interactObject.redirect;
+      } else if (interactObject.user_code || interactObject.user_code_uri) {
+        // 3.3.3/3.3.4: nothing to do automatically, the caller displays the code (and uri) to the user
+        if (interactObject.expires_in) {
+          setStorageInteractionExpirationTime(interactObject.expires_in);
+        }
       } else {
         const notImplementedErrorText =
           "Only Interact Redirect flow has been implemented";
@@ -315,7 +393,8 @@ export async function fetchGrantResponse(
     // specific for the Interaction Flow
     // if there has been stored some information before in Session and the state is APPROVED/FINALIZED, then clean the Storage
     else if (
-      getStorageGrantResponse() &&
+      options.persist !== false &&
+      hasStoredGrantResponse() &&
       (grantResponse.access_token || grantResponse.subject)
     ) {
       /**
@@ -350,10 +429,13 @@ export async function fetchGrantResponse(
     console.error("fetchGrantResponse Error", error);
     if (isTerminalGNAPError(error)) {
       // The grant is finished: clear transaction state, but never the client keys (own lifecycle)
-      clearStorageTransactionURL();
-      clearStorageGrantRequest();
-      clearStorageGrantResponse();
-      clearStorageInteractionExpirationTime();
+      // (persist === false: storage is not ours to touch)
+      if (options.persist !== false) {
+        clearStorageTransactionURL();
+        clearStorageGrantRequest();
+        clearStorageGrantResponse();
+        clearStorageInteractionExpirationTime();
+      }
     }
     throw error;
   }

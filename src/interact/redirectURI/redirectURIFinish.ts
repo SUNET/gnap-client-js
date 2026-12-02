@@ -1,10 +1,15 @@
-import { getStorageGrantRequest, getStorageGrantResponse, getStorageTransactionURL } from "../../core/sessionStorage";
+import {
+  getStorageGrantRequest,
+  getStorageGrantResponse,
+  getStorageTransactionURL,
+} from "../../core/sessionStorage";
 import {
   Client,
   ClientKey,
   Continue,
   ContinueRequestAfterInteraction,
   GrantResponse,
+  HashMethod,
   ProofMethod,
 } from "../../typescript-client";
 import { getInteractionHash } from "../interactionHash";
@@ -19,7 +24,9 @@ import { continueGrantRequest } from "../../core/continueGrantRequest";
  *
  * @returns
  */
-export async function redirectURIFinish(): Promise<GrantResponse> {
+export async function redirectURIFinish(
+  hashMethod?: HashMethod,
+): Promise<GrantResponse> {
   // the client can self-configure, by reading the values of GrantRequest and GrantResponse
   // Expected to find SessionStorage because it is a Redirect-based Interaction flow
   const grantRequest = getStorageGrantRequest();
@@ -62,7 +69,11 @@ export async function redirectURIFinish(): Promise<GrantResponse> {
     requestFinishNonce,
     responseFinishNonce,
     interactRef,
-    transactionUrl
+    transactionUrl,
+    // explicit argument wins, then the hash_method requested in the GrantRequest, then sha-256
+    hashMethod ??
+      grantRequest.interact?.finish?.hash_method ??
+      HashMethod.SHA_256,
   );
   if (interactionHash !== hashURL) {
     throw new Error("Invalid hash value");
@@ -76,14 +87,16 @@ export async function redirectURIFinish(): Promise<GrantResponse> {
     interact_ref: interactRef,
   };
 
-  const proofMethod: ProofMethod = ((grantRequest.client as Client).key as ClientKey).proof.method;
+  const proofMethod: ProofMethod = (
+    (grantRequest.client as Client).key as ClientKey
+  ).proof.method;
 
   const continueObject: Continue = previousGrantResponse.continue;
 
   const grantResponse: GrantResponse = await continueGrantRequest(
     proofMethod,
     continueObject,
-    continueRequestAfterInteractionBody
+    continueRequestAfterInteractionBody,
   );
 
   /**

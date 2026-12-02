@@ -6,9 +6,14 @@ import {
   AccessTokenFlags,
   ProofMethod,
 } from "../typescript-client";
-import { fetchGrantResponse } from "./fetchGrantResponse";
+import { FetchGrantOptions, fetchGrantResponse } from "./fetchGrantResponse";
 import { StorageKeysJWK, getStorageClientKeysJWK } from "./sessionStorage";
 import { HTTPMethods } from "./utils";
+
+export type ContinueGrantOptions = FetchGrantOptions & {
+  /** Use these keys instead of the ones in session storage */
+  clientKeysJWK?: StorageKeysJWK;
+};
 
 /**
  * CONTINUE API
@@ -48,12 +53,15 @@ import { HTTPMethods } from "./utils";
 export async function continueGrantRequest(
   proofMethod: ProofMethod,
   continueObject: Continue,
-  body: GrantRequest | ContinueRequestAfterInteraction
+  body?: GrantRequest | ContinueRequestAfterInteraction,
+  options: ContinueGrantOptions = {},
 ): Promise<GrantResponse> {
   // in a continue request it is expected that there the Continue object is already been sent by the AS
 
   if (!continueObject.uri || !continueObject.access_token?.value) {
-    throw new Error("continueObject.uri or continueObject.access_token.value is missing");
+    throw new Error(
+      "continueObject.uri or continueObject.access_token.value is missing",
+    );
   }
 
   const continueUrl = continueObject.uri;
@@ -88,16 +96,24 @@ export async function continueGrantRequest(
   // (Section 2.3) in its request for access.
   //
   // https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#section-3.2.1-10
-  if (!continueObject.access_token.flags?.includes(AccessTokenFlags.BEARER) && !continueObject.access_token.key) {
+  if (
+    !continueObject.access_token.flags?.includes(AccessTokenFlags.BEARER) &&
+    !continueObject.access_token.key
+  ) {
     continuationAccessToken = continueObject.access_token.value;
-    clientKeysJWK = getStorageClientKeysJWK();
+    clientKeysJWK = options.clientKeysJWK ?? getStorageClientKeysJWK();
     // If the bearer flag is omitted, and the key field is present, the token is bound to the key and proofing mechanism indicated in the key field.
-  } else if (continueObject.access_token.flags?.includes(AccessTokenFlags.BEARER) && continueObject.access_token.key) {
+  } else if (
+    continueObject.access_token.flags?.includes(AccessTokenFlags.BEARER) &&
+    continueObject.access_token.key
+  ) {
     // The client software MUST reject any access token where the flags field contains the bearer flag and the key field is present with any value.
     // https://datatracker.ietf.org/doc/html/draft-ietf-gnap-core-protocol-20#section-3.2.1-11
     throw new Error("Not valid access token");
   } else {
-    throw new Error("Only continuation access token bound to client keys is implemented");
+    throw new Error(
+      "Only continuation access token bound to client keys is implemented",
+    );
   }
 
   const grantResponse: GrantResponse = await fetchGrantResponse(
@@ -106,7 +122,13 @@ export async function continueGrantRequest(
     body,
     proofMethod,
     clientKeysJWK,
-    continuationAccessToken
+    continuationAccessToken,
+    {
+      onInteract: options.onInteract,
+      persist: options.persist,
+      httpsig: options.httpsig,
+      signal: options.signal,
+    },
   );
 
   return grantResponse;
